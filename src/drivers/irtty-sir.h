@@ -29,6 +29,8 @@ struct sirtty_cb {
 	struct tty_struct  *tty;
 
 	chipio_t io;               /* IrDA controller information */
+
+	struct work_struct write_work;
 };
 
 #endif
