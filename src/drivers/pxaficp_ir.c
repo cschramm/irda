@@ -636,7 +636,7 @@ static int pxa_irda_hard_xmit(struct sk_buff *skb, struct net_device *dev)
 	return NETDEV_TX_OK;
 }
 
-static int pxa_irda_ioctl(struct net_device *dev, struct ifreq *ifreq, int cmd)
+static int pxa_irda_ioctl(struct net_device *dev, struct ifreq *ifreq, void __user *data, int cmd)
 {
 	struct if_irda_req *rq = (struct if_irda_req *)ifreq;
 	struct pxa_irda *si = netdev_priv(dev);
@@ -917,7 +917,7 @@ static const struct net_device_ops pxa_irda_netdev_ops = {
 	.ndo_open		= pxa_irda_start,
 	.ndo_stop		= pxa_irda_stop,
 	.ndo_start_xmit		= pxa_irda_hard_xmit,
-	.ndo_do_ioctl		= pxa_irda_ioctl,
+	.ndo_siocdevprivate = pxa_irda_ioctl,
 };
 
 static int pxa_irda_probe(struct platform_device *pdev)

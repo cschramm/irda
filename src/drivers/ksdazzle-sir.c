@@ -532,7 +532,7 @@ static int ksdazzle_net_close(struct net_device *netdev)
  * IOCTLs : Extra out-of-band network commands...
  */
 static int ksdazzle_net_ioctl(struct net_device *netdev, struct ifreq *rq,
-			      int cmd)
+			      void __user *data, int cmd)
 {
 	struct if_irda_req *irq = (struct if_irda_req *)rq;
 	struct ksdazzle_cb *kingsun = netdev_priv(netdev);
@@ -574,7 +574,7 @@ static const struct net_device_ops ksdazzle_ops = {
 	.ndo_start_xmit	= ksdazzle_hard_xmit,
 	.ndo_open	= ksdazzle_net_open,
 	.ndo_stop	= ksdazzle_net_close,
-	.ndo_do_ioctl	= ksdazzle_net_ioctl,
+	.ndo_siocdevprivate = ksdazzle_net_ioctl,
 };
 
 /*

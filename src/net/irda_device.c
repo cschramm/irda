@@ -148,14 +148,14 @@ int irda_device_is_receiving(struct net_device *dev)
 	struct if_irda_req req;
 	int ret;
 
-	if (!dev->netdev_ops->ndo_do_ioctl) {
-		net_err_ratelimited("%s: do_ioctl not impl. by device driver\n",
+	if (!dev->netdev_ops->ndo_siocdevprivate) {
+		net_err_ratelimited("%s: siocdevprivate not impl. by device driver\n",
 				    __func__);
 		return -1;
 	}
 
-	ret = (dev->netdev_ops->ndo_do_ioctl)(dev, (struct ifreq *) &req,
-					      SIOCGRECEIVING);
+	ret = dev->netdev_ops->ndo_siocdevprivate(dev, (struct ifreq *) &req,
+						  NULL, SIOCGRECEIVING);
 	if (ret < 0)
 		return ret;
 

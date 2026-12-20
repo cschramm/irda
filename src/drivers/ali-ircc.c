@@ -107,7 +107,7 @@ static int  ali_ircc_setup(chipio_t *info);
 static int  ali_ircc_is_receiving(struct ali_ircc_cb *self);
 static int  ali_ircc_net_open(struct net_device *dev);
 static int  ali_ircc_net_close(struct net_device *dev);
-static int  ali_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq, int cmd);
+static int  ali_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq, void __user *data, int cmd);
 static void ali_ircc_change_speed(struct ali_ircc_cb *self, __u32 baud);
 
 /* SIR function */
@@ -260,14 +260,14 @@ static const struct net_device_ops ali_ircc_sir_ops = {
 	.ndo_open       = ali_ircc_net_open,
 	.ndo_stop       = ali_ircc_net_close,
 	.ndo_start_xmit = ali_ircc_sir_hard_xmit,
-	.ndo_do_ioctl   = ali_ircc_net_ioctl,
+	.ndo_siocdevprivate = ali_ircc_net_ioctl,
 };
 
 static const struct net_device_ops ali_ircc_fir_ops = {
 	.ndo_open       = ali_ircc_net_open,
 	.ndo_stop       = ali_ircc_net_close,
 	.ndo_start_xmit = ali_ircc_fir_hard_xmit,
-	.ndo_do_ioctl   = ali_ircc_net_ioctl,
+	.ndo_siocdevprivate = ali_ircc_net_ioctl,
 };
 
 /*
@@ -1992,7 +1992,7 @@ static netdev_tx_t ali_ircc_sir_hard_xmit(struct sk_buff *skb,
  *    Process IOCTL commands for this device
  *
  */
-static int ali_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
+static int ali_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq, void __user *data, int cmd)
 {
 	struct if_irda_req *irq = (struct if_irda_req *) rq;
 	struct ali_ircc_cb *self;

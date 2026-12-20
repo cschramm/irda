@@ -612,7 +612,7 @@ static int sh_sir_hard_xmit(struct sk_buff *skb, struct net_device *ndev)
 	return 0;
 }
 
-static int sh_sir_ioctl(struct net_device *ndev, struct ifreq *ifreq, int cmd)
+static int sh_sir_ioctl(struct net_device *ndev, struct ifreq *ifreq, void __user *data, int cmd)
 {
 	/*
 	 * FIXME
@@ -689,7 +689,7 @@ static const struct net_device_ops sh_sir_ndo = {
 	.ndo_open		= sh_sir_open,
 	.ndo_stop		= sh_sir_stop,
 	.ndo_start_xmit		= sh_sir_hard_xmit,
-	.ndo_do_ioctl		= sh_sir_ioctl,
+	.ndo_siocdevprivate = sh_sir_ioctl,
 	.ndo_get_stats		= sh_sir_stats,
 };
 

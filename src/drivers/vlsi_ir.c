@@ -1376,7 +1376,7 @@ static void vlsi_tx_timeout(struct net_device *ndev, unsigned int txqueue)
 		netif_start_queue(ndev);
 }
 
-static int vlsi_ioctl(struct net_device *ndev, struct ifreq *rq, int cmd)
+static int vlsi_ioctl(struct net_device *ndev, struct ifreq *rq, void __user *data, int cmd)
 {
 	vlsi_irda_dev_t *idev = netdev_priv(ndev);
 	struct if_irda_req *irq = (struct if_irda_req *) rq;
@@ -1554,7 +1554,7 @@ static const struct net_device_ops vlsi_netdev_ops = {
 	.ndo_open       = vlsi_open,
 	.ndo_stop       = vlsi_close,
 	.ndo_start_xmit = vlsi_hard_start_xmit,
-	.ndo_do_ioctl   = vlsi_ioctl,
+	.ndo_siocdevprivate = vlsi_ioctl,
 	.ndo_tx_timeout = vlsi_tx_timeout,
 };
 

@@ -1392,7 +1392,7 @@ toshoboe_net_close (struct net_device *dev)
  *
  */
 static int
-toshoboe_net_ioctl (struct net_device *dev, struct ifreq *rq, int cmd)
+toshoboe_net_ioctl (struct net_device *dev, struct ifreq *rq, void __user *data, int cmd)
 {
   struct if_irda_req *irq = (struct if_irda_req *) rq;
   struct toshoboe_cb *self;
@@ -1506,7 +1506,7 @@ static const struct net_device_ops toshoboe_netdev_ops = {
 	.ndo_open	= toshoboe_net_open,
 	.ndo_stop	= toshoboe_net_close,
 	.ndo_start_xmit	= toshoboe_hard_xmit,
-	.ndo_do_ioctl	= toshoboe_net_ioctl,
+	.ndo_siocdevprivate = toshoboe_net_ioctl,
 };
 
 static int

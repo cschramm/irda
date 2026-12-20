@@ -670,7 +670,7 @@ error:
 }
 
 /* Ioctl calls not supported at this time.  Can be an area of future work. */
-static int mcs_net_ioctl(struct net_device *netdev, struct ifreq *rq, int cmd)
+static int mcs_net_ioctl(struct net_device *netdev, struct ifreq *rq, void __user *data, int cmd)
 {
 	/* struct if_irda_req *irq = (struct if_irda_req *)rq; */
 	/* struct mcs_cb *mcs = netdev_priv(netdev); */
@@ -891,7 +891,7 @@ static const struct net_device_ops mcs_netdev_ops = {
 	.ndo_open = mcs_net_open,
 	.ndo_stop = mcs_net_close,
 	.ndo_start_xmit = mcs_hard_xmit,
-	.ndo_do_ioctl = mcs_net_ioctl,
+	.ndo_siocdevprivate = mcs_net_ioctl,
 };
 
 /*

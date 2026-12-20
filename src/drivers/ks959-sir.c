@@ -637,7 +637,7 @@ static int ks959_net_close(struct net_device *netdev)
 /*
  * IOCTLs : Extra out-of-band network commands...
  */
-static int ks959_net_ioctl(struct net_device *netdev, struct ifreq *rq, int cmd)
+static int ks959_net_ioctl(struct net_device *netdev, struct ifreq *rq, void __user *data, int cmd)
 {
 	struct if_irda_req *irq = (struct if_irda_req *)rq;
 	struct ks959_cb *kingsun = netdev_priv(netdev);
@@ -678,7 +678,7 @@ static const struct net_device_ops ks959_ops = {
 	.ndo_start_xmit	= ks959_hard_xmit,
 	.ndo_open	= ks959_net_open,
 	.ndo_stop	= ks959_net_close,
-	.ndo_do_ioctl	= ks959_net_ioctl,
+	.ndo_siocdevprivate = ks959_net_ioctl,
 };
 /*
  * This routine is called by the USB subsystem for each new device

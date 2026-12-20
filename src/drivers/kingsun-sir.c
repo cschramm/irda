@@ -384,7 +384,7 @@ static int kingsun_net_close(struct net_device *netdev)
  * IOCTLs : Extra out-of-band network commands...
  */
 static int kingsun_net_ioctl(struct net_device *netdev, struct ifreq *rq,
-			     int cmd)
+			     void __user *data, int cmd)
 {
 	struct if_irda_req *irq = (struct if_irda_req *) rq;
 	struct kingsun_cb *kingsun = netdev_priv(netdev);
@@ -426,7 +426,7 @@ static const struct net_device_ops kingsun_ops = {
 	.ndo_start_xmit	     = kingsun_hard_xmit,
 	.ndo_open            = kingsun_net_open,
 	.ndo_stop            = kingsun_net_close,
-	.ndo_do_ioctl        = kingsun_net_ioctl,
+	.ndo_siocdevprivate        = kingsun_net_ioctl,
 };
 
 /*

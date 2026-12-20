@@ -149,7 +149,8 @@ static inline int mcs_find_endpoints(struct mcs_cb *mcs,
 
 static int mcs_speed_change(struct mcs_cb *mcs);
 
-static int mcs_net_ioctl(struct net_device *netdev, struct ifreq *rq, int cmd);
+static int mcs_net_ioctl(struct net_device *netdev, struct ifreq *rq,
+			 void __user *data, int cmd);
 static int mcs_net_close(struct net_device *netdev);
 static int mcs_net_open(struct net_device *netdev);
 

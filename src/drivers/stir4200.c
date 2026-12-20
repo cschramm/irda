@@ -974,7 +974,7 @@ static int stir_net_close(struct net_device *netdev)
 /*
  * IOCTLs : Extra out-of-band network commands...
  */
-static int stir_net_ioctl(struct net_device *netdev, struct ifreq *rq, int cmd)
+static int stir_net_ioctl(struct net_device *netdev, struct ifreq *rq, void __user *data, int cmd)
 {
 	struct if_irda_req *irq = (struct if_irda_req *) rq;
 	struct stir_cb *stir = netdev_priv(netdev);
@@ -1015,7 +1015,7 @@ static const struct net_device_ops stir_netdev_ops = {
 	.ndo_open       = stir_net_open,
 	.ndo_stop       = stir_net_close,
 	.ndo_start_xmit = stir_hard_xmit,
-	.ndo_do_ioctl   = stir_net_ioctl,
+	.ndo_siocdevprivate = stir_net_ioctl,
 };
 
 /*

@@ -94,7 +94,7 @@ static int via_ircc_read_dongle_id(int iobase);
 static int via_ircc_net_open(struct net_device *dev);
 static int via_ircc_net_close(struct net_device *dev);
 static int via_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq,
-			      int cmd);
+			      void __user *data, int cmd);
 static void via_ircc_change_dongle_speed(int iobase, int speed,
 					 int dongle_id);
 static int RxTimerHandler(struct via_ircc_cb *self, int iobase);
@@ -264,13 +264,13 @@ static const struct net_device_ops via_ircc_sir_ops = {
 	.ndo_start_xmit = via_ircc_hard_xmit_sir,
 	.ndo_open = via_ircc_net_open,
 	.ndo_stop = via_ircc_net_close,
-	.ndo_do_ioctl = via_ircc_net_ioctl,
+	.ndo_siocdevprivate = via_ircc_net_ioctl,
 };
 static const struct net_device_ops via_ircc_fir_ops = {
 	.ndo_start_xmit = via_ircc_hard_xmit_fir,
 	.ndo_open = via_ircc_net_open,
 	.ndo_stop = via_ircc_net_close,
-	.ndo_do_ioctl = via_ircc_net_ioctl,
+	.ndo_siocdevprivate = via_ircc_net_ioctl,
 };
 
 /*
@@ -1545,7 +1545,7 @@ static int via_ircc_net_close(struct net_device *dev)
  *
  */
 static int via_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq,
-			      int cmd)
+			      void __user *data, int cmd)
 {
 	struct if_irda_req *irq = (struct if_irda_req *) rq;
 	struct via_ircc_cb *self;

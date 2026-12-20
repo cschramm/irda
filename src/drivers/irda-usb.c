@@ -121,7 +121,7 @@ static void irda_usb_receive(struct urb *urb);
 static void irda_usb_rx_defer_expired(struct timer_list *t);
 static int irda_usb_net_open(struct net_device *dev);
 static int irda_usb_net_close(struct net_device *dev);
-static int irda_usb_net_ioctl(struct net_device *dev, struct ifreq *rq, int cmd);
+static int irda_usb_net_ioctl(struct net_device *dev, struct ifreq *rq, void __user *data, int cmd);
 static void irda_usb_net_timeout(struct net_device *dev, unsigned int txqueue);
 
 /************************ TRANSMIT ROUTINES ************************/
@@ -1281,7 +1281,7 @@ static int irda_usb_net_close(struct net_device *netdev)
 /*
  * IOCTLs : Extra out-of-band network commands...
  */
-static int irda_usb_net_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
+static int irda_usb_net_ioctl(struct net_device *dev, struct ifreq *rq, void __user *data, int cmd)
 {
 	unsigned long flags;
 	struct if_irda_req *irq = (struct if_irda_req *) rq;
@@ -1390,7 +1390,7 @@ static inline void irda_usb_init_qos(struct irda_usb_cb *self)
 static const struct net_device_ops irda_usb_netdev_ops = {
 	.ndo_open       = irda_usb_net_open,
 	.ndo_stop       = irda_usb_net_close,
-	.ndo_do_ioctl   = irda_usb_net_ioctl,
+	.ndo_siocdevprivate = irda_usb_net_ioctl,
 	.ndo_start_xmit = irda_usb_hard_xmit,
 	.ndo_tx_timeout	= irda_usb_net_timeout,
 };

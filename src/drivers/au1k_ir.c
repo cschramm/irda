@@ -731,7 +731,7 @@ static void au1k_tx_timeout(struct net_device *dev, unsigned int txqueue)
 	netif_wake_queue(dev);
 }
 
-static int au1k_irda_ioctl(struct net_device *dev, struct ifreq *ifreq, int cmd)
+static int au1k_irda_ioctl(struct net_device *dev, struct ifreq *ifreq, void __user *data, int cmd)
 {
 	struct if_irda_req *rq = (struct if_irda_req *)ifreq;
 	struct au1k_private *aup = netdev_priv(dev);
@@ -776,7 +776,7 @@ static const struct net_device_ops au1k_irda_netdev_ops = {
 	.ndo_stop		= au1k_irda_stop,
 	.ndo_start_xmit		= au1k_irda_hard_xmit,
 	.ndo_tx_timeout		= au1k_tx_timeout,
-	.ndo_do_ioctl		= au1k_irda_ioctl,
+	.ndo_siocdevprivate = au1k_irda_ioctl,
 };
 
 static int au1k_irda_net_init(struct net_device *dev)

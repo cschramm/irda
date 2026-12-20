@@ -684,7 +684,7 @@ static int sa1100_irda_hard_xmit(struct sk_buff *skb, struct net_device *dev)
 }
 
 static int
-sa1100_irda_ioctl(struct net_device *dev, struct ifreq *ifreq, int cmd)
+sa1100_irda_ioctl(struct net_device *dev, struct ifreq *ifreq, void __user *data, int cmd)
 {
 	struct if_irda_req *rq = (struct if_irda_req *)ifreq;
 	struct sa1100_irda *si = netdev_priv(dev);
@@ -912,7 +912,7 @@ static const struct net_device_ops sa1100_irda_netdev_ops = {
 	.ndo_open		= sa1100_irda_start,
 	.ndo_stop		= sa1100_irda_stop,
 	.ndo_start_xmit		= sa1100_irda_hard_xmit,
-	.ndo_do_ioctl		= sa1100_irda_ioctl,
+	.ndo_siocdevprivate = sa1100_irda_ioctl,
 };
 
 static int sa1100_irda_probe(struct platform_device *pdev)

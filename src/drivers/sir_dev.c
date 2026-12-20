@@ -676,7 +676,7 @@ static netdev_tx_t sirdev_hard_xmit(struct sk_buff *skb,
 
 /* called from network layer with rtnl hold */
 
-static int sirdev_ioctl(struct net_device *ndev, struct ifreq *rq, int cmd)
+static int sirdev_ioctl(struct net_device *ndev, struct ifreq *rq, void __user *data, int cmd)
 {
 	struct if_irda_req *irq = (struct if_irda_req *) rq;
 	struct sir_dev *dev = netdev_priv(ndev);
@@ -870,7 +870,7 @@ static const struct net_device_ops sirdev_ops = {
 	.ndo_start_xmit	= sirdev_hard_xmit,
 	.ndo_open	= sirdev_open,
 	.ndo_stop	= sirdev_close,
-	.ndo_do_ioctl	= sirdev_ioctl,
+	.ndo_siocdevprivate = sirdev_ioctl,
 };
 /* ----------------------------------------------------------------------------- */
 

@@ -187,7 +187,7 @@ static void nsc_ircc_init_dongle_interface (int iobase, int dongle_id);
 
 static int  nsc_ircc_net_open(struct net_device *dev);
 static int  nsc_ircc_net_close(struct net_device *dev);
-static int  nsc_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq, int cmd);
+static int  nsc_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq, void __user *data, int cmd);
 
 /* Globals */
 static int pnp_registered;
@@ -344,14 +344,14 @@ static const struct net_device_ops nsc_ircc_sir_ops = {
 	.ndo_open       = nsc_ircc_net_open,
 	.ndo_stop       = nsc_ircc_net_close,
 	.ndo_start_xmit = nsc_ircc_hard_xmit_sir,
-	.ndo_do_ioctl   = nsc_ircc_net_ioctl,
+	.ndo_siocdevprivate = nsc_ircc_net_ioctl,
 };
 
 static const struct net_device_ops nsc_ircc_fir_ops = {
 	.ndo_open       = nsc_ircc_net_open,
 	.ndo_stop       = nsc_ircc_net_close,
 	.ndo_start_xmit = nsc_ircc_hard_xmit_fir,
-	.ndo_do_ioctl   = nsc_ircc_net_ioctl,
+	.ndo_siocdevprivate = nsc_ircc_net_ioctl,
 };
 
 /*
@@ -2269,7 +2269,7 @@ static int nsc_ircc_net_close(struct net_device *dev)
  *    Process IOCTL commands for this device
  *
  */
-static int nsc_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
+static int nsc_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq, void __user *data, int cmd)
 {
 	struct if_irda_req *irq = (struct if_irda_req *) rq;
 	struct nsc_ircc_cb *self;

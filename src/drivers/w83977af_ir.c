@@ -101,7 +101,7 @@ static int  w83977af_is_receiving(struct w83977af_ir *self);
 
 static int  w83977af_net_open(struct net_device *dev);
 static int  w83977af_net_close(struct net_device *dev);
-static int  w83977af_net_ioctl(struct net_device *dev, struct ifreq *rq, int cmd);
+static int  w83977af_net_ioctl(struct net_device *dev, struct ifreq *rq, void __user *data, int cmd);
 
 /*
  * Function w83977af_init ()
@@ -140,7 +140,7 @@ static const struct net_device_ops w83977_netdev_ops = {
 	.ndo_open       = w83977af_net_open,
 	.ndo_stop       = w83977af_net_close,
 	.ndo_start_xmit = w83977af_hard_xmit,
-	.ndo_do_ioctl   = w83977af_net_ioctl,
+	.ndo_siocdevprivate = w83977af_net_ioctl,
 };
 
 /*
@@ -1226,7 +1226,7 @@ static int w83977af_net_close(struct net_device *dev)
  *    Process IOCTL commands for this device
  *
  */
-static int w83977af_net_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
+static int w83977af_net_ioctl(struct net_device *dev, struct ifreq *rq, void __user *data, int cmd)
 {
 	struct if_irda_req *irq = (struct if_irda_req *)rq;
 	struct w83977af_ir *self;

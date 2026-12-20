@@ -210,7 +210,7 @@ static void smsc_ircc_sir_write_wakeup(struct smsc_ircc_cb *self);
 static int  smsc_ircc_sir_write(int iobase, int fifo_size, __u8 *buf, int len);
 static int  smsc_ircc_net_open(struct net_device *dev);
 static int  smsc_ircc_net_close(struct net_device *dev);
-static int  smsc_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq, int cmd);
+static int  smsc_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq, void __user *data, int cmd);
 #if SMSC_IRCC2_C_NET_TIMEOUT
 static void smsc_ircc_timeout(struct net_device *dev, unsigned int txqueue);
 #endif
@@ -504,7 +504,7 @@ static netdev_tx_t smsc_ircc_net_xmit(struct sk_buff *skb,
 static const struct net_device_ops smsc_ircc_netdev_ops = {
 	.ndo_open       = smsc_ircc_net_open,
 	.ndo_stop       = smsc_ircc_net_close,
-	.ndo_do_ioctl   = smsc_ircc_net_ioctl,
+	.ndo_siocdevprivate = smsc_ircc_net_ioctl,
 	.ndo_start_xmit = smsc_ircc_net_xmit,
 #if SMSC_IRCC2_C_NET_TIMEOUT
 	.ndo_tx_timeout	= smsc_ircc_timeout,
@@ -790,7 +790,7 @@ static void smsc_ircc_init_chip(struct smsc_ircc_cb *self)
  *    Process IOCTL commands for this device
  *
  */
-static int smsc_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
+static int smsc_ircc_net_ioctl(struct net_device *dev, struct ifreq *rq, void __user *data, int cmd)
 {
 	struct if_irda_req *irq = (struct if_irda_req *) rq;
 	struct smsc_ircc_cb *self;
