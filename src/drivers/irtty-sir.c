@@ -403,7 +403,7 @@ static int irtty_ioctl(struct tty_struct *tty,
 		IRDA_ASSERT(dev->netdev != NULL, return -1;);
 
 		memset(&info, 0, sizeof(info)); 
-		strncpy(info.name, dev->netdev->name, sizeof(info.name)-1);
+		strscpy(info.name, dev->netdev->name, sizeof(info.name));
 
 		if (copy_to_user((void __user *)arg, &info, sizeof(info)))
 			err = -EFAULT;

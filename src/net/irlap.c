@@ -127,8 +127,7 @@ struct irlap_cb *irlap_open(struct net_device *dev, struct qos_info *qos,
 		self->hw_name[0] = '\0';
 	}
 
-	/* FIXME: should we get our own field? */
-	dev->atalk_ptr = self;
+	dev->ml_priv = self;
 
 	self->state = LAP_OFFLINE;
 
@@ -220,6 +219,7 @@ void irlap_close(struct irlap_cb *self)
 
 	/* Kill the LAP and all LSAPs on top of it */
 	irlmp_unregister_link(self->saddr);
+	self->netdev->ml_priv = NULL;
 	self->notify.instance = NULL;
 
 	/* Be sure that we manage to remove ourself from the hash */

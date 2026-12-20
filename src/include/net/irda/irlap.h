@@ -30,6 +30,7 @@
 #include <linux/types.h>
 #include <linux/skbuff.h>
 #include <linux/netdevice.h>
+#include <linux/if_arp.h>
 #include <linux/timer.h>
 
 #include <net/irda/irqueue.h>		/* irda_queue_t */
@@ -217,6 +218,17 @@ struct irlap_cb {
  */
 int irlap_init(void);
 void irlap_cleanup(void);
+
+/*
+ * The IrLAP instance of an IrDA device is kept in its ml_priv. Check the
+ * device type first, since other layers use ml_priv on their own devices.
+ */
+static inline struct irlap_cb *irlap_from_netdev(const struct net_device *dev)
+{
+	if (dev->type != ARPHRD_IRDA)
+		return NULL;
+	return dev->ml_priv;
+}
 
 struct irlap_cb *irlap_open(struct net_device *dev, struct qos_info *qos,
 			    const char *hw_name);
