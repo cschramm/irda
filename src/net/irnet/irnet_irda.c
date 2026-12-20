@@ -1040,7 +1040,6 @@ irnet_data_indication(void *	instance,
 {
   irnet_socket *	ap = (irnet_socket *) instance;
   unsigned char *	p;
-  int			code = 0;
 
   DENTER(IRDA_TCB_TRACE, "(self/ap=0x%p, skb=0x%p)\n",
 	 ap, skb);
@@ -1087,7 +1086,11 @@ irnet_data_indication(void *	instance,
  err_exit:
   DERROR(IRDA_CB_ERROR, "Packet too small, dropping...\n");
   kfree_skb(skb);
-  ppp_input_error(&ap->chan, code);
+#if LINUX_VERSION_CODE < KERNEL_VERSION(7, 1, 0)
+  ppp_input_error(&ap->chan, 0);
+#else
+  ppp_input_error(&ap->chan);
+#endif
   return 0;	/* Don't return an error code, only for flow control... */
 }
 
