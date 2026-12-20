@@ -34,6 +34,7 @@
 #include <linux/uaccess.h>
 #include <linux/delay.h>
 #include <linux/mutex.h>
+#include <linux/workqueue.h>
 
 #include <net/irda/irda.h>
 #include <net/irda/irda_device.h>
@@ -249,12 +250,19 @@ static void irtty_receive_buf(struct tty_struct *tty, const u8 *cp,
 	sirdev_receive(dev, cp, count);
 }
 
+static void irtty_write_work(struct work_struct *work)
+{
+	struct sirtty_cb *priv = container_of(work, struct sirtty_cb, write_work);
+
+	if (priv->dev)
+		sirdev_write_complete(priv->dev);
+}
+
 /*
  * Function irtty_write_wakeup (tty)
  *
  *    Called by the driver when there's room for more data.  If we have
  *    more packets to send, we send them here.
- *
  */
 static void irtty_write_wakeup(struct tty_struct *tty) 
 {
@@ -264,8 +272,7 @@ static void irtty_write_wakeup(struct tty_struct *tty)
 	IRDA_ASSERT(priv->magic == IRTTY_MAGIC, return;);
 
 	clear_bit(TTY_DO_WRITE_WAKEUP, &tty->flags);
-	if (priv->dev)
-		sirdev_write_complete(priv->dev);
+	schedule_work(&priv->write_work);
 }
 
 /* ------------------------------------------------------- */
@@ -458,6 +465,7 @@ static int irtty_open(struct tty_struct *tty)
 	priv->magic = IRTTY_MAGIC;
 	priv->tty = tty;
 	priv->dev = dev;
+	INIT_WORK(&priv->write_work, irtty_write_work);
 
 	/* serialize with start_dev - in case we were racing with ifup */
 	mutex_lock(&irtty_mutex);
@@ -510,6 +518,7 @@ static void irtty_close(struct tty_struct *tty)
 	/* we are dead now */
 	tty->disc_data = NULL;
 
+	cancel_work_sync(&priv->write_work);
 	sirdev_put_instance(priv->dev);
 
 	/* Stop tty */
