@@ -1,29 +1,18 @@
-version: 2
-jobs:
-  mainline:
-    docker:
-      - image: debian:bullseye
-    steps:
-      - checkout
-      - run: apt-get -qq update
-      - run: apt-get install -y -qq libelf-dev curl libarchive-tools build-essential flex bison bc libssl-dev
-      - run: curl -s -L "$(curl -s https://www.kernel.org/ | grep -A 3 "mainline:" | tail -1 | cut -d'"' -f2)" | bsdtar xf -
-      - run: make -C linux-* -j defconfig
-      - run: cat .extraconfig >> linux-*/.config
-      - run: make -C linux-* -j modules_prepare
-      - run:
-          command: make -C linux-* -j M="$(pwd)/src"
-          environment:
-            KBUILD_MODPOST_WARN: 1
+version: 2.1
 
-  stable:
+jobs:
+  build:
+    parameters:
+      release:
+        type: string
+        description: kernel.org release moniker to build against
     docker:
-      - image: debian:bullseye
+      - image: debian:trixie
     steps:
       - checkout
       - run: apt-get -qq update
       - run: apt-get install -y -qq libelf-dev curl libarchive-tools build-essential flex bison bc libssl-dev
-      - run: curl -s -L "$(curl -s https://www.kernel.org/ | grep -A 3 "stable:" | head -4 | tail -1 | cut -d'"' -f2)" | bsdtar xf -
+      - run: curl -s -L "$(curl -s https://www.kernel.org/ | grep -A 3 "<< parameters.release >>:" | head -4 | tail -1 | cut -d'"' -f2)" | bsdtar xf -
       - run: make -C linux-* -j defconfig
       - run: cat .extraconfig >> linux-*/.config
       - run: make -C linux-* -j modules_prepare
@@ -33,15 +22,16 @@ jobs:
             KBUILD_MODPOST_WARN: 1
 
 workflows:
-  version: 2
   build:
-    jobs:
-      - mainline
-      - stable
+    jobs: &jobs
+      - build:
+          name: mainline
+          release: mainline
+      - build:
+          name: stable
+          release: stable
   nightly:
-    jobs:
-      - mainline
-      - stable
+    jobs: *jobs
     triggers:
       - schedule:
           cron: "37 2 * * *"
