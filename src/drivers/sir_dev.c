@@ -630,6 +630,14 @@ static netdev_tx_t sirdev_hard_xmit(struct sk_buff *skb,
 			dev->new_speed = speed;
 	}
 
+	/* An empty frame without a speed change has nothing to send. Sending
+	 * it would put a bare BOF/FCS/EOF frame on the air. */
+	if (unlikely(!skb->len)) {
+		dev_kfree_skb_any(skb);
+		netif_wake_queue(ndev);
+		return NETDEV_TX_OK;
+	}
+
 	/* Init tx buffer*/
 	dev->tx_buff.data = dev->tx_buff.head;
 
