@@ -851,6 +851,18 @@ static netdev_tx_t mcs_hard_xmit(struct sk_buff *skb,
 	if (likely(mcs->new_speed == mcs->speed))
 		mcs->new_speed = 0;
 
+	/* An empty frame only requests a speed change. Do not send it, as
+	 * some peers choke on it, but change the speed right away. */
+	if (unlikely(!skb->len)) {
+		if (mcs->new_speed)
+			schedule_work(&mcs->work);
+		else
+			netif_wake_queue(ndev);
+		spin_unlock_irqrestore(&mcs->lock, flags);
+		dev_kfree_skb(skb);
+		return NETDEV_TX_OK;
+	}
+
 	/* SIR speed */
 	if(mcs->speed < 576000) {
 		wraplen = mcs_wrap_sir_skb(skb, mcs->out_buf);
