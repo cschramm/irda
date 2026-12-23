@@ -13,11 +13,11 @@ jobs:
       - run: apt-get -qq update
       - run: apt-get install -y -qq libelf-dev curl libarchive-tools build-essential flex bison bc libssl-dev
       - run: curl -s -L "$(curl -s https://www.kernel.org/ | grep -A 3 "<< parameters.release >>:" | head -4 | tail -1 | cut -d'"' -f2)" | bsdtar xf -
-      - run: make -C linux-* -j defconfig
+      - run: make -C linux-* -j4 defconfig
       - run: cat .extraconfig >> linux-*/.config
-      - run: make -C linux-* -j modules_prepare
+      - run: make -C linux-* -j4 modules_prepare
       - run:
-          command: make -C linux-* -j M="$(pwd)/src"
+          command: make -C linux-* -j4 M="$(pwd)/src"
           environment:
             KBUILD_MODPOST_WARN: 1
 
